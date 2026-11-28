@@ -1113,6 +1113,13 @@
         <member name="M:BepInEx.Logging.ConsoleLogListener.LogEvent(System.Object,BepInEx.Logging.LogEventArgs)">
             <inheritdoc />
         </member>
+        <member name="M:BepInEx.Logging.ConsoleLogListener.GetTextColor(BepInEx.Logging.LogLevel)">
+            <summary>
+                Get the text colour the SPT server uses for a level, fatal entries also get a red background
+            </summary>
+            <param name="level">Highest level of the entry</param>
+            <returns>Text colour</returns>
+        </member>
         <member name="M:BepInEx.Logging.ConsoleLogListener.Dispose">
             <inheritdoc />
         </member>
