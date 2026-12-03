@@ -31,8 +31,8 @@ public static class Preflight
             "dotnet",
             ["--version"],
             PlatformHint(
-                "Install the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0",
-                "Install the .NET 10 SDK: https://learn.microsoft.com/dotnet/core/install/linux"
+                "Install the .NET 10 and .NET 11 SDKs: https://dotnet.microsoft.com/download/dotnet",
+                "Install the .NET 10 and .NET 11 SDKs: https://learn.microsoft.com/dotnet/core/install/linux"
             )
         );
         await CheckToolAsync(

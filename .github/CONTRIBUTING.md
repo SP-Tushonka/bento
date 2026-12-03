@@ -11,7 +11,8 @@ Thanks for your interest in contributing. Bento is built in the open and welcome
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), for CSharpier and server tags that pin it
 - [git](https://git-scm.com/install/)
 - [git lfs](https://git-lfs.com/)
 - [7-Zip](https://www.7-zip.org/download.html)

@@ -6,13 +6,14 @@
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4.svg)](https://dotnet.microsoft.com/)
 [![Licence](https://img.shields.io/badge/licence-AGPL--3.0-blue.svg)](../LICENSE)
 
-Bento is a .NET 10 command-line tool that builds and packages a Single Player Tushonka release. It builds the server, modules, and launcher, assembles them with static assets, and writes the archive alongside a `manifest.json`.
+Bento is a .NET 11 command-line tool that builds and packages a Single Player Tushonka release. It builds the server, modules, and launcher, assembles them with static assets, and writes the archive alongside a `manifest.json`.
 
 Supported SPT versions: `> 4.1.0`
 
 ### Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
+- [.NET 11 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/11.0)
+- [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), for server tags that pin it
 - [git](https://git-scm.com/install/)
 - [git lfs](https://git-lfs.com/)
 - [7-Zip](https://www.7-zip.org/download.html)
@@ -27,12 +28,12 @@ cd bento
 dotnet build
 ```
 
-The compiled executable lands in `bin/Debug/net10.0/`:
+The compiled executable lands in `bin/Debug/net11.0/`:
 
-- Windows: `bin\Debug\net10.0\bento.exe`
-- Linux / macOS: `bin/Debug/net10.0/bento`
+- Windows: `bin\Debug\net11.0\bento.exe`
+- Linux / macOS: `bin/Debug/net11.0/bento`
 
-For an optimised build, pass `-c Release`; the output then lives under `bin/Release/net10.0/` instead.
+For an optimised build, pass `-c Release`; the output then lives under `bin/Release/net11.0/` instead.
 
 #### Running directly with `dotnet run`
 
