@@ -33,6 +33,20 @@ public class NuGetStepTests
     }
 
     [Test]
+    public void ModulesWithPackageIdInAProjectArePacked()
+    {
+        WriteProps("<IsPackable>false</IsPackable>");
+        var project = Path.Combine(_root, "SPTushonka.Build");
+        Directory.CreateDirectory(project);
+        File.WriteAllText(
+            Path.Combine(project, "SPTushonka.Build.csproj"),
+            "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><PackageId>SPTushonka.Modules</PackageId></PropertyGroup></Project>"
+        );
+
+        Assert.That(NuGetStep.NamesModulePackages(_root), Is.True);
+    }
+
+    [Test]
     public void ModulesWithoutPackageIdAreNotPacked()
     {
         WriteProps("<TargetFramework>netstandard2.1</TargetFramework>");

@@ -120,12 +120,18 @@ public static class NuGetStep
     }
 
     /// <summary>
-    /// Whether the modules checkout at projectDir sets a PackageId in its Directory.Build.props.
+    /// Whether the modules checkout at projectDir sets a PackageId in a project or its Directory.Build.props.
     /// </summary>
     public static bool NamesModulePackages(string projectDir)
     {
         var props = Path.Combine(projectDir, "Directory.Build.props");
-        return File.Exists(props) && XDocument.Load(props).Descendants("PackageId").Any();
+        var files = Directory.EnumerateFiles(projectDir, "*.csproj", SearchOption.AllDirectories);
+        if (File.Exists(props))
+        {
+            files = files.Prepend(props);
+        }
+
+        return files.Any(file => XDocument.Load(file).Descendants("PackageId").Any());
     }
 
     // dotnet pack emits a .nupkg per packable project. Remove anything that is not a recorded package so the output
