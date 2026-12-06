@@ -1,3 +1,5 @@
+using System.Xml.Linq;
+
 namespace Bento.Steps;
 
 /// <summary>
@@ -59,6 +61,71 @@ public static class NuGetStep
         PruneExtras(ctx.NuGetDir, packages, log);
 
         return packages;
+    }
+
+    /// <summary>
+    /// Packs the modules built by the modules stage into ModuleNuGetDir and returns them. A checkout that sets no
+    /// PackageId gets no packages, as its projects would pack under their assembly names.
+    /// </summary>
+    public static async Task<IReadOnlyList<NuGetPackage>> PackModulesAsync(
+        BuildContext ctx,
+        BuildLogger log,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var repoPath = ctx.Modules!.Path;
+        var projectDir = ctx.Il2Cpp ? repoPath : ModulesStep.ResolveMonoProjectDir(repoPath);
+        if (!NamesModulePackages(projectDir))
+        {
+            log.Line(Stage, "the modules set no PackageId, so no module packages are packed");
+            return [];
+        }
+
+        var version = BuildRules.NuGetVersion(ctx.BuildType, ctx.Version, ctx.BuildTimeUtc);
+        var versionProperty = ctx.Il2Cpp ? "SPTushonkaVersion" : ctx.ModulesVersionProperty;
+        Fs.DeleteDirectory(ctx.ModuleNuGetDir);
+        Directory.CreateDirectory(ctx.ModuleNuGetDir);
+
+        log.Status(Stage, $"packing modules {version}...");
+        // The game references are deleted after the modules build, and packing the existing build output does not need them
+        string[] arguments =
+        [
+            "pack",
+            "-c",
+            "Release",
+            "--no-build",
+            "-o",
+            ctx.ModuleNuGetDir,
+            $"-p:{versionProperty}={ctx.Version}",
+            $"-p:PackageVersion={version}",
+        ];
+        var exitCode = await ProcessRunner.RunAsync(
+            "dotnet",
+            arguments,
+            projectDir,
+            onLine: line => log.Line(Stage, line),
+            cancellationToken: cancellationToken
+        );
+        if (exitCode != 0)
+        {
+            throw new StageFailedException(Stage, $"Module NuGet pack failed (exit {exitCode}).");
+        }
+
+        var suffix = $".{version}.nupkg";
+        return Directory
+            .EnumerateFiles(ctx.ModuleNuGetDir, $"*{suffix}")
+            .Select(file => new NuGetPackage(Path.GetFileName(file)[..^suffix.Length], version, file))
+            .OrderBy(package => package.Id, StringComparer.Ordinal)
+            .ToList();
+    }
+
+    /// <summary>
+    /// Whether the modules checkout at projectDir sets a PackageId in its Directory.Build.props.
+    /// </summary>
+    public static bool NamesModulePackages(string projectDir)
+    {
+        var props = Path.Combine(projectDir, "Directory.Build.props");
+        return File.Exists(props) && XDocument.Load(props).Descendants("PackageId").Any();
     }
 
     // dotnet pack emits a .nupkg per packable project. Remove anything that is not a recorded package so the output

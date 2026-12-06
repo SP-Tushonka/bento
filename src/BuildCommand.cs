@@ -125,7 +125,8 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
             AssembleStep.PrintReleaseTree(ctx.ReleaseDir);
 
             var packages = ctx.NodeServer ? [] : await NuGetStep.RunAsync(ctx, log);
-            var result = await PackageStep.RunAsync(ctx, packages, log);
+            var modulePackages = ctx.NodeServer ? [] : await NuGetStep.PackModulesAsync(ctx, log);
+            var result = await PackageStep.RunAsync(ctx, packages, modulePackages, log);
 
             Fs.DeleteDirectory(ctx.StagingDir);
             if (ctx.FreshTempRoot is not null)

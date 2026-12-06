@@ -165,7 +165,7 @@ public static class ModulesStep
     /// The directory the mono modules solution builds from. The projects were lifted out of project/ to the repo
     /// root, so both arrangements are probed by the Shared/ directory every tag has.
     /// </summary>
-    private static string ResolveMonoProjectDir(string repoPath)
+    internal static string ResolveMonoProjectDir(string repoPath)
     {
         foreach (var candidate in new[] { repoPath, Path.Combine(repoPath, "project") })
         {

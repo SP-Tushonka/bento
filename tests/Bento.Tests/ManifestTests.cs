@@ -47,7 +47,11 @@ public class ManifestTests
             Tag: "4.1.0-BE-WorkflowTest",
             Archive: new ManifestArchive("SPT.7z", 1, "1 B", "aaaa"),
             Release: new ManifestRelease("4.1", "SPT_Runtime"),
-            NuGet: new ManifestNuGet("4.1.0-pre.202606200319", ["SPTushonka.Common", "SPTushonka.Server.Core"]),
+            NuGet: new ManifestNuGet(
+                "4.1.0-pre.202606200319",
+                ["SPTushonka.Common", "SPTushonka.Server.Core"],
+                ["SPTushonka.Modules.Common"]
+            ),
             Repos: new Dictionary<string, ManifestRepo> { ["server"] = new(null, "8b066d0", false) }
         );
     }

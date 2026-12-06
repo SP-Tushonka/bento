@@ -14,10 +14,15 @@ public sealed record ManifestRepo(string? Path, string Commit, bool Dirty);
 public sealed record ManifestArchive(string Name, long SizeBytes, string SizeDisplay, string Md5Base64);
 
 /// <summary>
-/// The NuGet packages produced from the server libraries. Their shared version and the package ids, found under the
-/// packages/ dir next to the archive. Not pushed by Bento... The calling workflow would push these.
+/// The NuGet packages produced from the server libraries and the modules. Their shared version, the server package ids
+/// found under the packages/ dir next to the archive, and the module package ids found under packages/modules/. Not
+/// pushed by Bento... The calling workflow would push these.
 /// </summary>
-public sealed record ManifestNuGet(string Version, IReadOnlyList<string> Packages);
+public sealed record ManifestNuGet(
+    string Version,
+    IReadOnlyList<string> Packages,
+    IReadOnlyList<string> ModulePackages
+);
 
 public sealed record ManifestRelease(string Channel, string RuntimeFolderName);
 

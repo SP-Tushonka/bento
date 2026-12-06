@@ -23,6 +23,7 @@ public static class PackageStep
     public static async Task<PackageResult> RunAsync(
         BuildContext ctx,
         IReadOnlyList<NuGetPackage> packages,
+        IReadOnlyList<NuGetPackage> modulePackages,
         BuildLogger log,
         CancellationToken cancellationToken = default
     )
@@ -74,7 +75,8 @@ public static class PackageStep
                 packages.Count > 0
                     ? packages[0].Version
                     : BuildRules.NuGetVersion(ctx.BuildType, ctx.Version, ctx.BuildTimeUtc),
-                packages.Select(p => p.Id).ToList()
+                packages.Select(p => p.Id).ToList(),
+                modulePackages.Select(p => p.Id).ToList()
             ),
             Repos: new Dictionary<string, ManifestRepo>
             {

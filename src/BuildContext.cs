@@ -101,6 +101,11 @@ public sealed class BuildContext
     public string NuGetDir => Path.Combine(OutputDir, "packages");
 
     /// <summary>
+    /// Where the module NuGet packages are packed. A subfolder keeps them out of the server package prune.
+    /// </summary>
+    public string ModuleNuGetDir => Path.Combine(NuGetDir, "modules");
+
+    /// <summary>
     /// Per-stage log directory under the output dir.
     /// </summary>
     public string LogDir => Path.Combine(OutputDir, "logs");
