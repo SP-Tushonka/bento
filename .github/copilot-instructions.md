@@ -94,13 +94,11 @@ src/
   BuildLogger.cs           Per-stage log files plus a StatusSink for the progress display
   Fs.cs                    Directory copy/delete/size helpers
   SevenZip.cs              .7z archive creation
-  ModulePackageSource.cs   Module package source parsing (http URL or local dir)
-  ModulePackageCache.cs    Module package cache under ~/.bento/cache, keyed by client version
   Manifest.cs              manifest.json model
   Steps/
     FreshCloneStep.cs      --fresh: clone all three repos at --tag into a temp dir
     ServerStep.cs          Build server (publishes win-x64 then linux-x64; they share obj/)
-    ModulesStep.cs         Build modules
+    ModulesStep.cs         Build modules against the NuGet game references
     LauncherStep.cs        Build launcher
     AssembleStep.cs        Merge outputs into the release tree, prune strays, set exec bits, overlay assets/
     PackageStep.cs         Produce the .7z and manifest.json
@@ -113,12 +111,12 @@ tests/Bento.Tests/         NUnit tests for the pure logic
 - **Flow** (`BuildCommand.RunAsync`): detect runtime env -> load config -> preflight tool checks -> resolve build inputs -> show summary (confirm if interactive) -> run the pipeline -> report.
 - **Controlled failure**: throw `BentoException` (with an optional `Hint`); it is caught at the top and rendered as `error:` / `hint:` with exit code 1. Use it for all expected failures.
 - **Run modes** (`RuntimeEnv.Detect`): *interactive* (a TTY, not a container) prompts and persists choices to the config file under `~/.bento`; *fully-flagged* (`--no-config`, or `DOTNET_RUNNING_IN_CONTAINER` set by the Docker base image) never prompts and fails fast on missing input.
-- **Input resolution** (`ResolveAndInspectAsync`): fixed priority orders — version and build type are `flag > tag > prompt`; module package is `flag > MODULE_PACKAGE env > config`; repo paths are `flag > config > prompt`. Everything resolved lands in a single `BuildContext`.
+- **Input resolution** (`ResolveAndInspectAsync`): fixed priority orders — version and build type are `flag > tag > prompt`; repo paths are `flag > config > prompt`. Everything resolved lands in a single `BuildContext`.
 - **Pipeline**: `ServerStep`, `ModulesStep`, and `LauncherStep` run concurrently (`RunBuildStagesAsync`); each exposes a `const string Stage` used as its log channel and progress-bar key. Then `AssembleStep`, then `PackageStep`.
 - **Build-type rules live in `BuildRules`** — the most logic-heavy, pure, and well-tested code. Start there for naming or tag changes, and add cases to `BuildRulesTests`.
 - **Static assets**: reference them via `AppContext.BaseDirectory`, never by source path. They ship next to the binary through `CopyToOutputDirectory` and are overlaid onto every release by `AssembleStep`.
 - **Build on Linux (Docker) for distribution**: a `.7z` made on Windows can't carry the Unix exec bit for the Linux binaries. Windows builds are fine for dev and personal use.
-- **Tests** cover the pure logic (`BuildRules`, `BentoConfig`, `BuildSettings`, `ModulePackageSource`, `ModulePackageCache`); the build steps themselves are not unit-tested. The test project lives under `tests/` and is excluded from the main project's compile globs.
+- **Tests** cover the pure logic (`BuildRules`, `BentoConfig`, `BuildSettings`); the build steps themselves are not unit-tested. The test project lives under `tests/` and is excluded from the main project's compile globs.
 
 ## Trust These Instructions
 

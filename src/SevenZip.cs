@@ -48,29 +48,6 @@ public sealed class SevenZip
     }
 
     /// <summary>
-    /// Extracts an archive into destinationDir (overwriting), throwing on a non-zero exit.
-    /// </summary>
-    public async Task ExtractAsync(
-        string archivePath,
-        string destinationDir,
-        Action<string> onLine,
-        CancellationToken cancellationToken = default
-    )
-    {
-        Directory.CreateDirectory(destinationDir);
-        var exitCode = await ProcessRunner.RunAsync(
-            ExePath,
-            ["x", archivePath, $"-o{destinationDir}", "-aoa", "-y"],
-            onLine: onLine,
-            cancellationToken: cancellationToken
-        );
-        if (exitCode != 0)
-        {
-            throw new BentoException($"7z failed to extract '{archivePath}' (exit code {exitCode}).");
-        }
-    }
-
-    /// <summary>
     /// Compresses the contents of <paramref name="sourceDir"/> (not the dir itself) into the archive.
     /// </summary>
     public async Task CreateAsync(

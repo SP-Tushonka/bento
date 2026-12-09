@@ -22,7 +22,6 @@ public class BentoConfigTests
                 ServerPath = @"C:\SPT\server-csharp",
                 ModulesPath = @"C:\SPT\modules",
                 LauncherPath = @"C:\SPT\launcher",
-                ModulePackage = "https://example.test",
                 OutputDir = @"C:\SPT\bento\dist",
                 LastVersion = "4.1.0",
                 LastBuildType = "DEBUG",
@@ -36,7 +35,6 @@ public class BentoConfigTests
                 Assert.That(loaded!.ServerPath, Is.EqualTo(config.ServerPath));
                 Assert.That(loaded.ModulesPath, Is.EqualTo(config.ModulesPath));
                 Assert.That(loaded.LauncherPath, Is.EqualTo(config.LauncherPath));
-                Assert.That(loaded.ModulePackage, Is.EqualTo(config.ModulePackage));
                 Assert.That(loaded.OutputDir, Is.EqualTo(config.OutputDir));
                 Assert.That(loaded.LastVersion, Is.EqualTo(config.LastVersion));
                 Assert.That(loaded.LastBuildType, Is.EqualTo(config.LastBuildType));

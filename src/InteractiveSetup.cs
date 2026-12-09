@@ -51,7 +51,6 @@ public static class InteractiveSetup
             );
         }
 
-        config.ModulePackage = PromptModulePackage(config.ModulePackage);
         config.OutputDir = AnsiConsole
             .Prompt(
                 new TextPrompt<string>("Output directory:").DefaultValue(
@@ -93,28 +92,6 @@ public static class InteractiveSetup
 
             fallback = path;
         }
-    }
-
-    /// <summary>
-    /// Prompts for the module package source, accepting either an http(s) base URL or an existing local directory; a
-    /// URL is returned without its trailing slash.
-    /// </summary>
-    public static string PromptModulePackage(string? current)
-    {
-        var prompt = new TextPrompt<string>("Module package path:").Validate(value =>
-        {
-            var trimmed = value.Trim();
-            return ModulePackageSource.LooksLikeUrl(trimmed) || Directory.Exists(trimmed)
-                ? ValidationResult.Success()
-                : ValidationResult.Error("[red]Required: a URL or an existing local directory.[/]");
-        });
-        if (!string.IsNullOrWhiteSpace(current))
-        {
-            prompt.DefaultValue(current);
-        }
-
-        var result = AnsiConsole.Prompt(prompt).Trim();
-        return ModulePackageSource.LooksLikeUrl(result) ? result.TrimEnd('/') : result;
     }
 
     /// <summary>

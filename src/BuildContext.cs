@@ -10,7 +10,6 @@ public sealed class BuildContext
     public required string Version { get; init; }
     public string? Tag { get; init; }
     public required string OutputDir { get; init; }
-    public string? ModulePackage { get; set; }
 
     /// <summary>
     /// The loader's version.dll built for this release's client, required for il2cpp builds.
@@ -29,11 +28,6 @@ public sealed class BuildContext
     public RepoInfo? Launcher { get; set; }
     public string? ClientVersion { get; set; }
     public string? FreshTempRoot { get; set; }
-
-    /// <summary>
-    /// The parsed module package source (URL or directory), or null when none is set.
-    /// </summary>
-    public ModulePackageSource? PackageSource => ModulePackageSource.Parse(ModulePackage);
 
     /// <summary>
     /// 5.0 moved to the il2cpp client. It changes the static assets and how the modules build.

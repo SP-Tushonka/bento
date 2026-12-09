@@ -20,9 +20,9 @@ public enum SummaryChoice
 public static class BuildSummary
 {
     /// <summary>
-    /// Renders the summary table (mode, versions, repos, package, output, compression) followed by any warnings.
+    /// Renders the summary table (mode, versions, repos, output, compression) followed by any warnings.
     /// </summary>
-    public static void Show(BuildContext ctx, ModulePackageStatus packageStatus)
+    public static void Show(BuildContext ctx)
     {
         AnsiConsole.WriteLine();
         var table = new Table().Border(TableBorder.None).HideHeaders();
@@ -55,18 +55,10 @@ public static class BuildSummary
             table.AddRow("launcher", RepoRow(ctx.Launcher!));
         }
 
-        table.AddRow("module package", packageStatus.Markup);
         table.AddRow("output", Markup.Escape(ctx.OutputDir));
         table.AddRow("compression", ctx.MaxCompression ? "max (-mx=9)" : "fast (-mx=1, dev build)");
 
         AnsiConsole.Write(new Panel(table).Header("[bold]build summary[/]"));
-
-        if (!packageStatus.Ok)
-        {
-            AnsiConsole.MarkupLine(
-                "[yellow]warning:[/] the module package is not available, so the modules stage will fail."
-            );
-        }
 
         foreach (var repo in new[] { ctx.Server, ctx.Modules, ctx.Launcher })
         {

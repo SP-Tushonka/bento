@@ -25,7 +25,7 @@ Thanks for your interest in contributing. Bento is built in the open and welcome
 ## Pull request guidelines
 
 - One concern per pull request. Don't mix refactors with features.
-- Write tests for new functionality. The pure logic (`BuildRules`, `BentoConfig`, `BuildSettings`, `ModulePackageSource`, `ModulePackageCache`) is unit-tested under `tests/Bento.Tests`; add cases there.
+- Write tests for new functionality. The pure logic (`BuildRules`, `BentoConfig`, `BuildSettings`) is unit-tested under `tests/Bento.Tests`; add cases there.
 - Run `dotnet test` and `dotnet csharpier check .` before submitting.
 - Write a clear PR description explaining what changed and why.
 - Reference the issue number if one exists.

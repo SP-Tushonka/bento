@@ -73,8 +73,7 @@ public static class NuGetStep
         CancellationToken cancellationToken = default
     )
     {
-        var repoPath = ctx.Modules!.Path;
-        var projectDir = ctx.Il2Cpp ? repoPath : ModulesStep.ResolveMonoProjectDir(repoPath);
+        var projectDir = ctx.Modules!.Path;
         if (!NamesModulePackages(projectDir))
         {
             log.Line(Stage, "the modules set no PackageId, so no module packages are packed");
@@ -87,7 +86,7 @@ public static class NuGetStep
         Directory.CreateDirectory(ctx.ModuleNuGetDir);
 
         log.Status(Stage, $"packing modules {version}...");
-        // The game references are deleted after the modules build, and packing the existing build output does not need them
+        // Packs what the modules stage already built instead of building it again
         string[] arguments =
         [
             "pack",

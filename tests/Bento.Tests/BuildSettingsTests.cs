@@ -47,36 +47,6 @@ public class BuildSettingsTests
     }
 
     /// <summary>
-    /// --module-package accepts an http(s) base URL.
-    /// </summary>
-    [Test]
-    public void ModulePackageAcceptsUrls()
-    {
-        var settings = new BuildSettings { ModulePackage = "https://example.test/packages" };
-        Assert.That(settings.Validate().Successful, Is.True);
-    }
-
-    /// <summary>
-    /// --module-package accepts a local directory path.
-    /// </summary>
-    [Test]
-    public void ModulePackageAcceptsLocalPaths()
-    {
-        var settings = new BuildSettings { ModulePackage = @"C:\packages\managed" };
-        Assert.That(settings.Validate().Successful, Is.True);
-    }
-
-    /// <summary>
-    /// --module-package rejects a non-http(s) URL scheme.
-    /// </summary>
-    [Test]
-    public void ModulePackageRejectsOtherSchemes()
-    {
-        var settings = new BuildSettings { ModulePackage = "ftp://example.test/packages" };
-        Assert.That(settings.Validate().Successful, Is.False);
-    }
-
-    /// <summary>
     /// --version accepts only strictly numeric X.Y.Z.
     /// </summary>
     [Test]

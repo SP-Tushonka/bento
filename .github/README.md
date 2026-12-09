@@ -43,7 +43,7 @@ To compile and run in a single step without locating the binary use `dotnet run`
 
 #### Development Usage
 
-Builds your local working copies. The first run walks you through a short setup (repo paths, module package source, output directory) and saves it. Every run asks for the version and build type, pre-filled with your last-used values, and shows a summary to confirm before building.
+Builds your local working copies. The first run walks you through a short setup (repo paths, output directory) and saves it. Every run asks for the version and build type, pre-filled with your last-used values, and shows a summary to confirm before building.
 
 Any value can be supplied as a flag:
 
@@ -59,9 +59,7 @@ Builds a clean release straight from GitHub at a given tag, with no local repos 
 docker build -t bento .
 docker run --rm \
   -v ./dist:/out \
-  -v bento-cache:/root/.bento/cache \
   -v bento-nuget:/root/.nuget/packages \
-  -e MODULE_PACKAGE=https://example.com \
   bento --fresh --tag 4.1.0 --output /out
 ```
 
@@ -76,16 +74,9 @@ docker run --rm \
 | `--server <DIR>`                | Path to the local server-csharp repo. Not needed for `--fresh`.                                                   |
 | `--modules <DIR>`               | Path to the local modules repo. Not needed for `--fresh`.                                                         |
 | `--launcher <DIR>`              | Path to the local launcher repo. Not needed for `--fresh`.                                                        |
-| `--module-package <URL_OR_DIR>` | Module package source: an http base URL or a local directory. Overrides `MODULE_PACKAGE` and config.              |
 | `--output <DIR>`                | Where the `.7z`, `manifest.json`, and logs land. Default: `./dist`.                                               |
 | `--no-config`                   | Ignore the user config file (automatic in containers); every value must come from flags or environment variables. |
 | `--help`                        | List every flag.                                                                                                  |
-
-### Environment
-
-| Variable         | Description                                                                                                                                          |
-|------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `MODULE_PACKAGE` | Module package source used when `--module-package` is not passed: an http base URL or a local directory. Takes precedence over the configured value. |
 
 ### Output
 

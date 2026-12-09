@@ -4,15 +4,14 @@ using System.Text.Json.Serialization;
 namespace Bento;
 
 /// <summary>
-/// Dev-mode convenience settings persisted to ~/.bento/config.json in the user profile:  repo paths, module package
-/// source, output dir, and the last-used version and build type. Never read or written in container / --no-config runs.
+/// Dev-mode convenience settings persisted to ~/.bento/config.json in the user profile: repo paths, output dir, and
+/// the last-used version and build type. Never read or written in container / --no-config runs.
 /// </summary>
 public sealed class BentoConfig
 {
     public string? ServerPath { get; set; }
     public string? ModulesPath { get; set; }
     public string? LauncherPath { get; set; }
-    public string? ModulePackage { get; set; }
     public string? OutputDir { get; set; }
     public string? LastVersion { get; set; }
     public string? LastBuildType { get; set; }
@@ -25,7 +24,7 @@ public sealed class BentoConfig
     };
 
     /// <summary>
-    /// The ~/.bento directory that holds the config file and the module package cache.
+    /// The ~/.bento directory that holds the config file.
     /// </summary>
     public static string DefaultDir =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".bento");

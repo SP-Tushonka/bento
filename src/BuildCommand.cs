@@ -64,9 +64,8 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
         while (true)
         {
             ctx = await ResolveAndInspectAsync(settings, env, config, tools);
-            var packageStatus = await ModulePackageCache.VerifyAsync(ctx.ModulePackage, ctx.ClientVersion);
 
-            BuildSummary.Show(ctx, packageStatus);
+            BuildSummary.Show(ctx);
             if (!env.Interactive)
             {
                 break;
@@ -107,19 +106,7 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
                 await FreshCloneStep.CloneAllAsync(ctx, log);
             }
 
-            // Resolves (and downloads, if needed) the module package before the build stages.
-            var modulePackage = await ModulePackageCache.ResolveAsync(
-                ctx.ModulePackage,
-                ctx.ClientVersion!,
-                message => log.Status(ModulesStep.Stage, message)
-            );
-
-            var (server, modulesBuild, launcherBuild) = await RunBuildStagesAsync(
-                ctx,
-                modulePackage,
-                log,
-                env.Interactive
-            );
+            var (server, modulesBuild, launcherBuild) = await RunBuildStagesAsync(ctx, log, env.Interactive);
 
             AssembleStep.Run(ctx, server, modulesBuild, launcherBuild, log);
             AssembleStep.PrintReleaseTree(ctx.ReleaseDir);
@@ -229,17 +216,6 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
             config.OutputDir ??= output;
         }
 
-        // Module package source priority: flag > env var > config
-        var modulePackage = settings.ModulePackage;
-        if (string.IsNullOrWhiteSpace(modulePackage))
-        {
-            var fromEnv = Environment.GetEnvironmentVariable("MODULE_PACKAGE");
-            modulePackage =
-                !string.IsNullOrWhiteSpace(fromEnv) ? fromEnv
-                : env.UseConfig ? config.ModulePackage
-                : null;
-        }
-
         var versionDll = settings.VersionDll;
         if (string.IsNullOrWhiteSpace(versionDll))
         {
@@ -307,7 +283,6 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
             Version = version,
             Tag = settings.Tag,
             OutputDir = output,
-            ModulePackage = modulePackage,
             VersionDll = versionDll is null ? null : Path.GetFullPath(versionDll),
             BuildTimeUtc = DateTime.UtcNow,
             Tools = tools,
@@ -326,25 +301,6 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
 
         if (ctx.Fresh)
         {
-            // A fresh build has no client version (and thus no cache key) before the clone. A local directory works
-            // immediately and a URL is verified after the clone; only a totally absent source is a problem up front.
-            if (ctx.ModulePackage is null)
-            {
-                if (env.Interactive)
-                {
-                    config.ModulePackage = InteractiveSetup.PromptModulePackage(config.ModulePackage);
-                    ctx.ModulePackage = config.ModulePackage;
-                }
-
-                if (ctx.ModulePackage is null)
-                {
-                    throw new BentoException(
-                        "Fresh builds need a module package source.",
-                        "Pass --module-package <url|dir> or set MODULE_PACKAGE."
-                    );
-                }
-            }
-
             await FreshCloneStep.EnsureTagExistsEverywhereAsync(
                 ctx.Tag!,
                 message => AnsiConsole.MarkupLine($"[grey]{Markup.Escape(message)}[/]")
@@ -357,25 +313,6 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
             ctx.Launcher = await Preflight.InspectRepoAsync("launcher", launcherPath!, FreshCloneStep.LauncherUrl);
             Preflight.CheckServerLfs(ctx.Server.Path, ctx.NodeServer);
             ctx.ClientVersion = Preflight.ReadClientVersion(ctx.Server.Path, ctx.NodeServer);
-
-            if (ctx.ModulePackage is not null || File.Exists(ModulePackageCache.CachePathFor(ctx.ClientVersion)))
-            {
-                return ctx;
-            }
-
-            if (env.Interactive)
-            {
-                config.ModulePackage = InteractiveSetup.PromptModulePackage(config.ModulePackage);
-                ctx.ModulePackage = config.ModulePackage;
-            }
-
-            if (ctx.ModulePackage is null)
-            {
-                throw new BentoException(
-                    "No way to obtain the module package.",
-                    $"Pass --module-package <url|dir>, set MODULE_PACKAGE, or pre-seed the cache at {ModulePackageCache.CachePathFor(ctx.ClientVersion)}."
-                );
-            }
         }
 
         return ctx;
@@ -425,7 +362,6 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
     /// </summary>
     private static async Task<(ServerArtifacts Server, string ModulesBuild, string LauncherBuild)> RunBuildStagesAsync(
         BuildContext ctx,
-        ResolvedModulePackage modulePackage,
         BuildLogger log,
         bool interactive
     )
@@ -437,7 +373,7 @@ public sealed class BuildCommand : AsyncCommand<BuildSettings>
         void StartStages()
         {
             serverTask = ctx.NodeServer ? NodeServerStep.RunAsync(ctx, log) : ServerStep.RunAsync(ctx, log);
-            modulesTask = ModulesStep.RunAsync(ctx, modulePackage, log);
+            modulesTask = ModulesStep.RunAsync(ctx, log);
             launcherTask = LauncherStep.RunAsync(ctx, log);
         }
 

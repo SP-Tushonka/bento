@@ -41,12 +41,6 @@ public sealed class BuildSettings : CommandSettings
     [Description("Path to the local launcher repo. Not needed for --fresh builds.")]
     public string? LauncherPath { get; init; }
 
-    [CommandOption("--module-package <URL_OR_DIR>")]
-    [Description(
-        "Module package source: an http(s) base URL that serves <client_version>.7z (downloaded and cached), or a local directory of module files copied into Shared/Managed. Overrides MODULE_PACKAGE and config."
-    )]
-    public string? ModulePackage { get; init; }
-
     [CommandOption("--version-dll <FILE>")]
     [Description(
         "The loader's version.dll built for this release's client. Required for il2cpp (5.x) builds, ignored for 4.x. Overrides VERSION_DLL."
@@ -64,8 +58,8 @@ public sealed class BuildSettings : CommandSettings
     public bool NoConfig { get; init; }
 
     /// <summary>
-    /// Rejects a malformed --build-type or --version, a --module-package with a non-http(s) URL scheme, and --fresh
-    /// without --tag, before the command body runs.
+    /// Rejects a malformed --build-type or --version, a missing --version-dll, and --fresh without --tag, before the
+    /// command body runs.
     /// </summary>
     public override ValidationResult Validate()
     {
@@ -77,15 +71,6 @@ public sealed class BuildSettings : CommandSettings
         if (Version is not null && !BuildRules.IsValidVersion(Version))
         {
             return ValidationResult.Error("--version must look like 4.1.0");
-        }
-
-        if (
-            ModulePackage is not null
-            && ModulePackage.Contains("://")
-            && !ModulePackageSource.LooksLikeUrl(ModulePackage)
-        )
-        {
-            return ValidationResult.Error("--module-package must be an http(s):// URL or a local directory path.");
         }
 
         if (VersionDll is not null && !File.Exists(VersionDll))
