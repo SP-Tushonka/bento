@@ -252,8 +252,8 @@
         </member>
         <member name="M:BepInEx.IL2CPP.RuntimeFixes.NativeCrashLog.Apply">
             <summary>
-                Log faults the runtime turns into unhandled exceptions and install the unhandled exception filter for the
-                rest, chaining to the one already in place
+                Log unhandled managed exceptions and install the unhandled exception filter for native ones, chaining to the
+                one already in place
             </summary>
         </member>
         <member name="M:BepInEx.IL2CPP.RuntimeFixes.NativeCrashLog.Describe(System.IntPtr)">
