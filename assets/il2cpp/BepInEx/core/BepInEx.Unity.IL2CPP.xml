@@ -97,9 +97,9 @@
                 Whether VirtualAlloc of one allocation granule at the address would succeed
             </summary>
         </member>
-        <member name="M:BepInEx.Unity.IL2CPP.Hook.Dobby.DobbyNearSearch.Layout">
+        <member name="M:BepInEx.Unity.IL2CPP.Hook.Dobby.DobbyNearSearch.NextRegion(System.UInt64,BepInEx.Unity.IL2CPP.Hook.Dobby.DobbyNearSearch.Region@)">
             <summary>
-                Committed and reserved regions in address order, the way Dobby lists them
+                Find the first committed or reserved region at or after an address
             </summary>
         </member>
         <member name="T:BepInEx.Unity.IL2CPP.Hook.Dobby.DobbyTrampoline">
